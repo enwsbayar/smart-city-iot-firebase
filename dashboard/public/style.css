@@ -242,6 +242,11 @@ main {
   color: var(--muted);
   margin-bottom: 1rem;
 }
+.chart-wrapper {
+  position: relative;
+  height: 200px;
+  width: 100%;
+}
 
 /* ── Footer ───────────────────────────────────────────────── */
 footer {

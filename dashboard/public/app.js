@@ -150,8 +150,6 @@ function initCharts() {
         },
       },
     });
-    // fix canvas height
-    document.getElementById(`chart-${st}`).style.height = "200px";
   });
 }
 
