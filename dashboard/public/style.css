@@ -1,0 +1,260 @@
+/* ── Reset & base ─────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #0f1117;
+  --surface:   #1a1d27;
+  --surface2:  #22263a;
+  --border:    #2e3350;
+  --accent:    #4f8ef7;
+  --green:     #34d399;
+  --yellow:    #fbbf24;
+  --orange:    #f97316;
+  --red:       #ef4444;
+  --text:      #e2e8f0;
+  --muted:     #64748b;
+  --radius:    12px;
+  --shadow:    0 4px 24px rgba(0,0,0,0.4);
+
+  /* per-sensor accent colors */
+  --c-temperature: #f97316;
+  --c-humidity:    #38bdf8;
+  --c-traffic:     #a78bfa;
+  --c-air_quality: #34d399;
+}
+
+html { font-size: 16px; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+/* ── Header ───────────────────────────────────────────────── */
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.header-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 1rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.header-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.header-icon { font-size: 2rem; }
+h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
+.header-sub { font-size: 0.8rem; color: var(--muted); }
+
+.header-status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.sep { color: var(--border); }
+
+/* connection dot */
+.dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.dot-connecting { background: var(--yellow); animation: pulse 1.2s infinite; }
+.dot-live       { background: var(--green); }
+.dot-error      { background: var(--red); }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.3; }
+}
+
+/* ── Main layout ──────────────────────────────────────────── */
+main {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.section-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-bottom: 1rem;
+}
+
+/* ── KPI cards ────────────────────────────────────────────── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.25rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  box-shadow: var(--shadow);
+  transition: transform 0.15s;
+}
+.kpi-card:hover { transform: translateY(-2px); }
+
+.kpi-icon { font-size: 1.6rem; }
+.kpi-body { display: flex; align-items: baseline; gap: 0.35rem; }
+.kpi-label { font-size: 0.78rem; color: var(--muted); font-weight: 500; }
+.kpi-value { font-size: 1.8rem; font-weight: 700; margin-left: auto; }
+.kpi-unit  { font-size: 0.8rem; color: var(--muted); }
+
+.kpi-bar {
+  height: 4px;
+  background: var(--surface2);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.kpi-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.6s ease;
+  width: 0%;
+}
+
+#kpi-temperature .kpi-value,
+#kpi-temperature .kpi-fill { color: var(--c-temperature); background: var(--c-temperature); }
+#kpi-humidity    .kpi-value,
+#kpi-humidity    .kpi-fill { color: var(--c-humidity);    background: var(--c-humidity); }
+#kpi-traffic     .kpi-value,
+#kpi-traffic     .kpi-fill { color: var(--c-traffic);     background: var(--c-traffic); }
+#kpi-air_quality .kpi-value,
+#kpi-air_quality .kpi-fill { color: var(--c-air_quality); background: var(--c-air_quality); }
+
+/* ── Location cards ───────────────────────────────────────── */
+.location-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.loc-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  box-shadow: var(--shadow);
+}
+.loc-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+.loc-name {
+  font-weight: 700;
+  font-size: 1rem;
+  text-transform: capitalize;
+}
+.loc-badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(79,142,247,0.15);
+  color: var(--accent);
+}
+
+.loc-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+.loc-metric {
+  background: var(--surface2);
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+}
+.loc-metric-label {
+  font-size: 0.7rem;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+.loc-metric-value {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.loc-metric-unit {
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+
+/* AQI category pill */
+.aqi-pill {
+  font-size: 0.65rem;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-weight: 600;
+  margin-left: 4px;
+}
+.aqi-good         { background: rgba(52,211,153,0.2); color: var(--green); }
+.aqi-moderate     { background: rgba(251,191,36,0.2);  color: var(--yellow); }
+.aqi-sensitive    { background: rgba(249,115,22,0.2);  color: var(--orange); }
+.aqi-unhealthy    { background: rgba(239,68,68,0.2);   color: var(--red); }
+.aqi-hazardous    { background: rgba(239,68,68,0.35);  color: var(--red); }
+
+/* ── Charts ───────────────────────────────────────────────── */
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 1rem;
+}
+
+.chart-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  box-shadow: var(--shadow);
+}
+.chart-card h3 {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 1rem;
+}
+
+/* ── Footer ───────────────────────────────────────────────── */
+footer {
+  text-align: center;
+  padding: 1.5rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+  margin-top: 1rem;
+}
+
+/* ── Responsive ───────────────────────────────────────────── */
+@media (max-width: 600px) {
+  h1 { font-size: 1.1rem; }
+  .kpi-value { font-size: 1.4rem; }
+}

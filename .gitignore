@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+
+# Environment & secrets
+.env
+serviceAccountKey.json
+.firebaserc
+
+# Firebase
+dashboard/public/firebase-config.js
+.firebase/
+
+# OS
+.DS_Store
+Thumbs.db

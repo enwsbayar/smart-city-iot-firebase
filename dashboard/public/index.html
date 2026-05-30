@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart City IoT Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <!-- Firebase SDK (compat v9 — works without a build step) -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════ HEADER -->
+<header>
+  <div class="header-inner">
+    <div class="header-title">
+      <span class="header-icon">🏙️</span>
+      <div>
+        <h1>Smart City IoT Dashboard</h1>
+        <p class="header-sub">Real-time environmental &amp; traffic monitoring</p>
+      </div>
+    </div>
+    <div class="header-status">
+      <span id="conn-dot" class="dot dot-connecting"></span>
+      <span id="conn-label">Connecting…</span>
+      <span class="sep">|</span>
+      <span id="last-update">–</span>
+    </div>
+  </div>
+</header>
+
+<!-- ════════════════════════════════════════════════════════════ MAIN -->
+<main>
+
+  <!-- City-wide KPI cards -->
+  <section class="section">
+    <h2 class="section-title">City-wide Averages</h2>
+    <div class="kpi-grid">
+      <div class="kpi-card" id="kpi-temperature">
+        <div class="kpi-icon">🌡️</div>
+        <div class="kpi-body">
+          <span class="kpi-label">Temperature</span>
+          <span class="kpi-value" id="avg-temperature">–</span>
+          <span class="kpi-unit">°C</span>
+        </div>
+        <div class="kpi-bar"><div class="kpi-fill" id="bar-temperature"></div></div>
+      </div>
+      <div class="kpi-card" id="kpi-humidity">
+        <div class="kpi-icon">💧</div>
+        <div class="kpi-body">
+          <span class="kpi-label">Humidity</span>
+          <span class="kpi-value" id="avg-humidity">–</span>
+          <span class="kpi-unit">%</span>
+        </div>
+        <div class="kpi-bar"><div class="kpi-fill" id="bar-humidity"></div></div>
+      </div>
+      <div class="kpi-card" id="kpi-traffic">
+        <div class="kpi-icon">🚗</div>
+        <div class="kpi-body">
+          <span class="kpi-label">Traffic</span>
+          <span class="kpi-value" id="avg-traffic">–</span>
+          <span class="kpi-unit">veh/min</span>
+        </div>
+        <div class="kpi-bar"><div class="kpi-fill" id="bar-traffic"></div></div>
+      </div>
+      <div class="kpi-card" id="kpi-air_quality">
+        <div class="kpi-icon">🌫️</div>
+        <div class="kpi-body">
+          <span class="kpi-label">Air Quality</span>
+          <span class="kpi-value" id="avg-air_quality">–</span>
+          <span class="kpi-unit">AQI</span>
+        </div>
+        <div class="kpi-bar"><div class="kpi-fill" id="bar-air_quality"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Location cards -->
+  <section class="section">
+    <h2 class="section-title">Live Sensor Readings by Location</h2>
+    <div class="location-grid" id="location-grid">
+      <!-- populated by JS -->
+    </div>
+  </section>
+
+  <!-- Charts -->
+  <section class="section">
+    <h2 class="section-title">Real-time Trends</h2>
+    <div class="chart-grid">
+      <div class="chart-card">
+        <h3>Temperature (°C)</h3>
+        <canvas id="chart-temperature"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>Humidity (%)</h3>
+        <canvas id="chart-humidity"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>Traffic Density (veh/min)</h3>
+        <canvas id="chart-traffic"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>Air Quality Index</h3>
+        <canvas id="chart-air_quality"></canvas>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>Smart City IoT · Cloud Computing Course · Firebase + MQTT + FastAPI</p>
+</footer>
+
+<!-- Firebase config (replace with your project's config) -->
+<script src="firebase-config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
