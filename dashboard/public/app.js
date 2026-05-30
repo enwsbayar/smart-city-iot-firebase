@@ -32,6 +32,7 @@ const SENSOR_MAX = {
 
 // live[location][sensor_type] = { value, unit, timestamp, category? }
 const live = {};
+let latestSnapshotData = null;  // raw Firebase snapshot, used for KPI averages
 
 // history[sensor_type] = { labels: [], datasets: [{ location, data: [] }] }
 const history = {};
@@ -159,6 +160,7 @@ function initCharts() {
 function onLiveSensorsUpdate(snapshot) {
   const data = snapshot.val();
   if (!data) return;
+  latestSnapshotData = data;
 
   const timeLabel = new Date().toLocaleTimeString("en-GB", { hour12: false });
   let anyChange = false;
@@ -215,10 +217,13 @@ function onLiveSensorsUpdate(snapshot) {
 }
 
 function updateKpiCards() {
+  const data = latestSnapshotData;
+  if (!data) return;
+
   SENSOR_TYPES.forEach(st => {
     const values = LOCATIONS
-      .map(loc => live[loc]?.[st]?.value)
-      .filter(v => v !== undefined && v !== null);
+      .map(loc => Number(data[loc]?.[st]?.value))
+      .filter(v => !isNaN(v));
 
     if (!values.length) return;
 
@@ -262,6 +267,9 @@ function start() {
       setConnectionStatus("error", "Firebase error");
     }
   );
+
+  // Refresh KPI averages every 6 s as a fallback
+  setInterval(updateKpiCards, 6000);
 
   // Confirm we're connected
   db.ref(".info/connected").on("value", snap => {
