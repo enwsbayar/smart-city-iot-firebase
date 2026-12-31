@@ -141,14 +141,14 @@ main {
   width: 0%;
 }
 
-#kpi-temperature .kpi-value,
-#kpi-temperature .kpi-fill { color: var(--c-temperature); background: var(--c-temperature); }
-#kpi-humidity    .kpi-value,
-#kpi-humidity    .kpi-fill { color: var(--c-humidity);    background: var(--c-humidity); }
-#kpi-traffic     .kpi-value,
-#kpi-traffic     .kpi-fill { color: var(--c-traffic);     background: var(--c-traffic); }
-#kpi-air_quality .kpi-value,
-#kpi-air_quality .kpi-fill { color: var(--c-air_quality); background: var(--c-air_quality); }
+#kpi-temperature .kpi-value { color: var(--c-temperature); }
+#kpi-temperature .kpi-fill  { background: var(--c-temperature); }
+#kpi-humidity    .kpi-value { color: var(--c-humidity); }
+#kpi-humidity    .kpi-fill  { background: var(--c-humidity); }
+#kpi-traffic     .kpi-value { color: var(--c-traffic); }
+#kpi-traffic     .kpi-fill  { background: var(--c-traffic); }
+#kpi-air_quality .kpi-value { color: var(--c-air_quality); }
+#kpi-air_quality .kpi-fill  { background: var(--c-air_quality); }
 
 /* ── Location cards ───────────────────────────────────────── */
 .location-grid {
