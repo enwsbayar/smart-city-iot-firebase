@@ -1,122 +1,59 @@
-# Smart City IoT — Firebase Cloud Platform
+# Smart City IoT
 
-A real-time IoT data pipeline built for a university Cloud Computing course.  
-Simulated city sensors publish data over MQTT, a Python backend ingests it into Firebase, and a live dashboard visualises everything.
+A city of five places, from the airport to the park, sends its temperature, humidity, traffic and air quality every five seconds. This project carries those readings through MQTT, Python and Firebase to a live dashboard. Built for a university Cloud Computing course.
 
----
+<p align="center">
+  <img src="docs/dashboard.png" alt="Dashboard cards with the live readings of five city locations" width="860">
+</p>
 
-## Architecture
+<p align="center">
+  <img src="docs/trends.png" alt="Live charts of temperature, humidity, traffic and air quality" width="860">
+</p>
 
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│                        SMART CITY IoT SYSTEM                        │
-└─────────────────────────────────────────────────────────────────────┘
+<p align="center"><sub>The dashboard fed with 14 rounds of readings from the simulator in this repo.</sub></p>
 
-   sensors/simulator.py
-   ┌───────────────────┐   MQTT publish        ┌──────────────────┐
-   │  Sensor Simulator │ ─────────────────────►│   MQTT Broker    │
-   │                   │  smartcity/sensors/#  │  broker.hivemq   │
-   │  5 locations:     │                       │  .com  (free)    │
-   │  · downtown       │                       └────────┬─────────┘
-   │  · airport        │                                │ MQTT subscribe
-   │  · university     │                                ▼
-   │  · hospital       │                       ┌──────────────────┐
-   │  · park           │   REST API            │  FastAPI Backend │
-   │                   │◄──────────────────────│                  │
-   │  4 sensor types:  │  GET /sensors         │  · MQTT listener │
-   │  · temperature    │  GET /analytics       │  · Firestore     │
-   │  · humidity       │                       │    writes        │
-   │  · traffic        │                       │  · Realtime DB   │
-   │  · air quality    │                       │    writes        │
-   └───────────────────┘                       └────────┬─────────┘
-                                                        │ Firebase Admin SDK
-                                                        ▼
-                                             ┌────────────────────┐
-                                             │      Firebase      │
-                                             │                    │
-                                             │  Firestore DB      │
-                                             │  └ sensor_readings │
-                                             │    (history log)   │
-                                             │                    │
-                                             │  Realtime Database │
-                                             │  └ live_sensors/…  │
-                                             │    (current state) │
-                                             └────────┬───────────┘
-                                                      │ Firebase JS SDK
-                                                      │ (real-time listener)
-                                                      ▼
-                                             ┌────────────────────┐
-                                             │  Dashboard         │
-                                             │  Firebase Hosting  │
-                                             │                    │
-                                             │  · KPI averages    │
-                                             │  · Location cards  │
-                                             │  · Chart.js trends │
-                                             └────────────────────┘
-```
-
-### Data flow (step by step)
-
-| Step | What happens |
-|------|-------------|
-| 1 | `simulator.py` generates realistic sensor readings every 5 s (temperature, humidity, traffic, AQI) and publishes them to HiveMQ over MQTT |
-| 2 | `mqtt_subscriber.py` (running inside the FastAPI process) subscribes to `smartcity/sensors/#` and validates every incoming message |
-| 3 | `firebase_client.py` writes each reading to **Firestore** (historical log) and updates the **Realtime Database** (latest value per sensor) |
-| 4 | The REST API exposes historical data from Firestore via `GET /sensors/readings` and `GET /analytics/summary` |
-| 5 | The dashboard listens to the Realtime Database with the Firebase JS SDK and updates cards and Chart.js charts instantly |
-
----
-
-## Project structure
+## The path of one reading
 
 ```
-smart-city-iot-firebase/
-├── sensors/
-│   ├── simulator.py          # MQTT sensor publisher
-│   └── requirements.txt
-├── backend/
-│   ├── main.py               # FastAPI app — starts MQTT thread on startup
-│   ├── mqtt_subscriber.py    # MQTT → Firebase bridge (daemon thread)
-│   ├── firebase_client.py    # Firestore + Realtime DB helpers
-│   ├── models.py             # Pydantic response models
-│   └── requirements.txt
-├── dashboard/
-│   └── public/
-│       ├── index.html        # Dashboard shell
-│       ├── app.js            # Firebase listener + Chart.js charts
-│       ├── style.css         # Dark-theme responsive UI
-│       └── firebase-config.example.js
-├── firebase.json             # Firebase Hosting config
-├── .firebaserc               # Firebase project alias
-└── .env                      # Environment variables (not committed)
+simulator.py ──MQTT──▶ HiveMQ ──▶ FastAPI backend ──▶ Firestore            the history
+                                        │
+                                        └──────────▶ Realtime Database     the latest value
+                                                            │
+                                                            ▼
+                                                        dashboard
 ```
 
----
+Two databases, two jobs. Firestore keeps every reading, and the REST API answers from it. The Realtime Database holds only the current value of each sensor, and pushes it to the browser as soon as it changes.
 
-## Prerequisites
+## The city is fake, but not random
 
-| Tool | Install |
-|------|---------|
-| Python ≥ 3.11 | [python.org](https://python.org) |
-| Node.js ≥ 18 | [nodejs.org](https://nodejs.org) |
-| Firebase CLI | `npm install -g firebase-tools` |
-| Firebase project | [console.firebase.google.com](https://console.firebase.google.com) |
+| Sensor | Range | How it behaves |
+|---|---|---|
+| Temperature | −5 to 45 °C | Follows the time of day |
+| Humidity | 10 to 100 % | Falls when it gets warmer |
+| Traffic | 0 to 250 vehicles/min | Rush hours in the morning and in the evening |
+| Air quality | 0 to 500 AQI | Gets worse with traffic |
 
----
+Each place has its own baseline, so the park is quiet and downtown is not.
 
-## Setup
+## Run it
 
-### 1 — Firebase project
+You need Python 3.11 or newer and a Firebase project with **Firestore** and **Realtime Database** turned on.
+
+<details>
+<summary><b>1. Firebase and config files</b></summary>
+
+**Firebase project**
 
 1. Create a new project at [console.firebase.google.com](https://console.firebase.google.com).
 2. Enable **Firestore Database** → Start in test mode.
 3. Enable **Realtime Database** → Start in test mode → choose a region.
-4. **Project Settings → Service Accounts → Generate new private key** — save the downloaded file as `serviceAccountKey.json` in the project root.
+4. **Project Settings → Service Accounts → Generate new private key**: save the downloaded file as `serviceAccountKey.json` in the project root.
 5. Copy your Realtime Database URL (e.g. `https://YOUR_PROJECT_ID-default-rtdb.europe-west1.firebasedatabase.app`).
 
-### 2 — Environment & config files
+**Config files**
 
-**Backend** — create `.env` in the project root:
+**Backend**: create `.env` in the project root:
 
 ```env
 MQTT_BROKER=broker.hivemq.com
@@ -126,7 +63,7 @@ FIREBASE_SERVICE_ACCOUNT=serviceAccountKey.json
 FIREBASE_DB_URL=https://YOUR_PROJECT_ID-default-rtdb.europe-west1.firebasedatabase.app
 ```
 
-**Dashboard** — copy and fill in:
+**Dashboard**: copy and fill in:
 
 ```bash
 cp dashboard/public/firebase-config.example.js dashboard/public/firebase-config.js
@@ -146,7 +83,9 @@ window.FIREBASE_CONFIG = {
 };
 ```
 
-### 3 — Python dependencies
+</details>
+
+**2. Install**
 
 ```bash
 python -m venv .venv
@@ -157,41 +96,25 @@ pip install -r backend/requirements.txt
 pip install -r sensors/requirements.txt
 ```
 
----
-
-## Running locally
-
-Open **two terminals**, both with the venv activated:
+**3. Start**, each in its own terminal:
 
 ```bash
-# Terminal 1 — Backend API + MQTT subscriber
 python -m uvicorn backend.main:app --port 8000 --reload
-
-# Terminal 2 — Sensor simulator
 python sensors/simulator.py
+python -m http.server 3000 --directory dashboard/public
 ```
 
-Preview the dashboard locally:
+The dashboard is on http://localhost:3000, the API docs on http://localhost:8000/docs.
 
-```bash
-cd dashboard/public
-python -m http.server 3000
-# open http://localhost:3000
-```
-
----
-
-## REST API
-
-Base URL: `http://localhost:8000`  
-Interactive docs: `http://localhost:8000/docs`
+<details>
+<summary><b>REST API</b></summary>
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | GET | `/` | Service info |
 | GET | `/health` | Health check |
 | GET | `/sensors` | List all locations and sensor types |
-| GET | `/sensors/readings` | Recent readings — query params: `location`, `sensor_type`, `limit` |
+| GET | `/sensors/readings` | Recent readings: query params: `location`, `sensor_type`, `limit` |
 | GET | `/sensors/{location}` | Readings for a specific location |
 | GET | `/analytics/summary` | City-wide avg / min / max per sensor type |
 
@@ -208,21 +131,12 @@ curl "http://localhost:8000/sensors/readings?sensor_type=temperature&limit=20"
 curl "http://localhost:8000/analytics/summary"
 ```
 
----
+</details>
 
-## Deploy dashboard to Firebase Hosting
+<details>
+<summary><b>Firebase data model</b></summary>
 
-```bash
-firebase login
-firebase deploy --only hosting
-# Dashboard live at https://YOUR_PROJECT_ID.web.app
-```
-
----
-
-## Firebase data model
-
-**Firestore** — `sensor_readings` collection (historical log):
+**Firestore**: `sensor_readings` collection (historical log):
 
 ```
 {
@@ -235,7 +149,7 @@ firebase deploy --only hosting
 }
 ```
 
-**Realtime Database** — `live_sensors` tree (latest values):
+**Realtime Database**: `live_sensors` tree (latest values):
 
 ```json
 {
@@ -250,29 +164,15 @@ firebase deploy --only hosting
 }
 ```
 
----
+</details>
 
-## Sensor simulation
+<details>
+<summary><b>Put the dashboard on Firebase Hosting</b></summary>
 
-| Sensor | Unit | Range | Behaviour |
-|--------|------|-------|-----------|
-| Temperature | °C | −5 to 45 | Diurnal cycle: peak at 14:00, trough at 04:00 |
-| Humidity | % | 10 to 100 | Inversely correlated with temperature |
-| Traffic | vehicles/min | 0 to 250 | Rush hours at 08:00 and 17:30 |
-| Air Quality (AQI) | AQI | 0 to 500 | Rises with traffic (combustion proxy) |
+```bash
+npm install -g firebase-tools
+firebase login
+firebase deploy --only hosting
+```
 
-AQI categories: **Good** (0–50) · **Moderate** (51–100) · **Unhealthy for Sensitive** (101–150) · **Unhealthy** (151–200) · **Hazardous** (201+)
-
----
-
-## Tech stack
-
-| Layer | Technology |
-|-------|-----------|
-| Sensor simulation | Python, paho-mqtt |
-| Message broker | HiveMQ public broker (MQTT) |
-| Backend API | Python, FastAPI, uvicorn |
-| Cloud database | Firebase Firestore (history) |
-| Real-time state | Firebase Realtime Database |
-| Dashboard hosting | Firebase Hosting |
-| Frontend charts | Chart.js |
+</details>
